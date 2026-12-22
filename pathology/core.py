@@ -51,6 +51,14 @@ def _expand(entry: str, platform: str) -> str:
     return os.path.expanduser(os.path.expandvars(entry))
 
 
+def _is_abs(path: str, platform: str) -> bool:
+    # ntpath.isabs() stopped treating a leading slash as absolute in Python 3.13,
+    # but a drive-relative "\foo" or "/foo" is still resolved against the drive.
+    if platform == WINDOWS:
+        return (len(path) >= 1 and path[0] in "/\\") or (len(path) >= 2 and path[1] == ":")
+    return path.startswith("/")
+
+
 def normalize(entry: str, platform: str) -> str:
     """Canonical form used to detect duplicates: absolute, normalized, case-folded on Windows."""
     expanded = _expand(entry, platform)
@@ -93,7 +101,7 @@ def audit(value: str, platform: str) -> List[Entry]:
             pm = _pm(platform)
             if _is_unexpanded(raw, path, platform):
                 problems.append("unexpanded")
-            if not pm.isabs(path):
+            if not _is_abs(path, platform):
                 problems.append("relative")
             key = normalize(raw, platform)
             if key in seen:
