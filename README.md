@@ -90,7 +90,14 @@ node -> C:\Users\lolse\AppData\Local\Temp\pathology-demo\new\node.exe  [binary]
 python -m unittest discover -s tests -t . -v
 ```
 
-Verified locally on Windows 11 with Python 3.12.16 and 3.15: **25 tests, 24 passed, 1 skipped** (the POSIX executable-bit test only runs on POSIX). The resolution logic takes the platform as an argument, so Windows semantics are tested on any OS and the other way round. CI runs the suite on Ubuntu, macOS and Windows.
+- **Locally (Windows 11, Python 3.12.16 and 3.15):** 25 tests, 24 passed, 1 skipped (the POSIX executable-bit test only runs on POSIX).
+- **CI (Ubuntu / macOS / Windows, Python 3.10 and 3.13):** 5 of 6 jobs green (Ubuntu and Windows on both versions, macOS 3.10); macOS 3.13 was still in GitHub's runner queue at release time — see the [Actions page](https://github.com/xmr1232/pathology/actions) for the live status. Green jobs include the install + `pathology --version` / `why` / `doctor` smoke test.
+- **Install from this repo verified:** `uvx --from https://github.com/xmr1232/pathology/archive/refs/tags/v0.1.0.tar.gz pathology why python` builds and runs.
+
+The resolution logic takes the platform as an argument, so Windows semantics are tested on any OS and vice versa. Two real portability bugs were caught by CI and fixed:
+
+1. The Windows Store-alias detection matched a backslash path pattern, which never matched when a `windows`-platform audit ran on POSIX-style paths.
+2. Python 3.13 changed `ntpath.isabs()` to stop treating a leading `/` as absolute, which wrongly flagged drive-relative entries as `relative` — only visible on Python 3.13 + POSIX, i.e. only on CI.
 
 ## Limitations
 
