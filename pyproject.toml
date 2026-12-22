@@ -9,7 +9,7 @@ description = "Diagnose your PATH: see which executable wins and why, and audit 
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "xmr1232" }]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 keywords = ["path", "which", "cli", "developer-tools", "troubleshooting", "windows", "zero-dependency"]
 classifiers = [
   "Environment :: Console",
