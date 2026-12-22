@@ -151,7 +151,7 @@ class Resolution:
 def _kind(path: str, platform: str) -> str:
     if platform == WINDOWS:
         # Windows app-execution aliases: 0-byte .exe reparse points in a WindowsApps folder.
-        if path.casefold().find("\\windowsapps\\") != -1 and os.path.getsize(path) == 0:
+        if os.path.basename(os.path.dirname(path)).casefold() == "windowsapps" and os.path.getsize(path) == 0:
             return "alias"
         ext = ntpath.splitext(path)[1].upper()
         return "script" if ext in (".BAT", ".CMD") else "binary"
